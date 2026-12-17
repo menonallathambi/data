@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Entry & Collection</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --success: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    h1, h2 {
+      margin: 0 0 14px;
+      font-size: 1.25rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--primary);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      padding: 9px 15px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: var(--text);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar input {
+      min-width: 220px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .status {
+      font-size: 0.875rem;
+      color: var(--success);
+      margin-left: auto;
+      min-height: 1.2em;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f9fafb;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px 0;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="card">
+      <h1 id="formTitle">Data Entry Form</h1>
+      <form id="entryForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="fullName">Full Name *</label>
+            <input type="text" id="fullName" required placeholder="e.g. Karthik Subramanian" />
+          </div>
+
+          <div class="field">
+            <label for="email">Email *</label>
+            <input type="email" id="email" required placeholder="e.g. karthik@example.com" />
+          </div>
+
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input type="tel" id="phone" placeholder="e.g. 9876543210" />
+          </div>
+
+          <div class="field">
+            <label for="category">Category *</label>
+            <select id="category" required>
+              <option value="">Select category</option>
+              <option value="General">General</option>
+              <option value="Student">Student</option>
+              <option value="Staff">Staff</option>
+              <option value="Vendor">Vendor</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="notes">Notes</label>
+            <textarea id="notes" rows="2" placeholder="Optional details..."></textarea>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary" id="submitBtn">Save Entry</button>
+          <button type="button" class="btn-secondary" id="resetBtn">Clear</button>
+          <span class="status" id="statusMsg" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <h2 style="margin: 0;">Collected Data (<span id="recordCount">0</span>)</h2>
+        <input type="search" id="searchInput" placeholder="Search name, email, category..." />
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn-success" id="exportCsvBtn">Export CSV</button>
+          <button type="button" class="btn-danger" id="clearAllBtn">Clear All</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Category</th>
+              <th>Notes</th>
+              <th>Saved At</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "collected_entries_v1";
+
+    const form = document.getElementById("entryForm");
+    const formTitle = document.getElementById("formTitle");
+    const submitBtn = document.getElementById("submitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const searchInput = document.getElementById("searchInput");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+    const clearAllBtn = document.getElementById("clearAllBtn");
+    const tableBody = document.getElementById("tableBody");
+    const recordCount = document.getElementById("recordCount");
+
+    const fields = {
+      fullName: document.getElementById("fullName"),
+      email: document.getElementById("email"),
+      phone: document.getElementById("phone"),
+      category: document.getElementById("category"),
+      notes: document.getElementById("notes")
+    };
+
+    let entries = loadEntries();
+    let editingId = null;
+
+    function loadEntries() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveEntries() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }
+
+    function showStatus(text) {
+      statusMsg.textContent = text;
+      setTimeout(() => {
+        if (statusMsg.textContent === text) statusMsg.textContent = "";
+      }, 2500);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function resetFormMode() {
+      editingId = null;
+      form.reset();
+      formTitle.textContent = "Data Entry Form";
+      submitBtn.textContent = "Save Entry";
+    }
+
+    function getFilteredEntries() {
+      const query = searchInput.value.trim().toLowerCase();
+      if (!query) return entries;
+      return entries.filter((item) =>
+        [item.fullName, item.email, item.phone, item.category, item.notes]
+          .some((val) => String(val || "").toLowerCase().includes(query))
+      );
+    }
+
+    function renderTable() {
+      const rows = getFilteredEntries();
+      recordCount.textContent = String(rows.length);
+
+      if (rows.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="8" class="empty">No matching records found.</td></tr>`;
+        return;
+      }
+
+      tableBody.innerHTML = rows
+        .map(
+          (item, index) => `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${escapeHtml(item.fullName)}</td>
+            <td>${escapeHtml(item.email)}</td>
+            <td>${escapeHtml(item.phone || "-")}</td>
+            <td>${escapeHtml(item.category)}</td>
+            <td>${escapeHtml(item.notes || "-")}</td>
+            <td>${escapeHtml(item.savedAt)}</td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn-secondary btn-sm" data-action="edit" data-id="${escapeHtml(item.id)}">Edit</button>
+                <button type="button" class="btn-danger btn-sm" data-action="delete" data-id="${escapeHtml(item.id)}">Delete</button>
+              </div>
+            </td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const payload = {
+        fullName: fields.fullName.value.trim(),
+        email: fields.email.value.trim(),
+        phone: fields.phone.value.trim(),
+        category: fields.category.value,
+        notes: fields.notes.value.trim(),
+        savedAt: new Date().toLocaleString()
+      };
+
+      if (editingId) {
+        entries = entries.map((item) =>
+          item.id === editingId ? { ...item, ...payload } : item
+        );
